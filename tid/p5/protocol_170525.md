@@ -20,14 +20,14 @@ net的作用更多在于操作网卡，具体的协议比如IP协议则定义在
 
 ## 操作的层级
 
-socket.h文件比较长，但和操作相关的bind/accept/listen/connet等占比重不高，其余大量各种宏和数据结构操作的定义。比如`SOCK_STREAM/SOCK_DGRAM`，这样看起来，这两个定义适合各种网络，而不仅仅是TCP/UDP。
+socket.h文件比较长，但和操作相关的bind/connet/listen/accept等占比重不高，其余大量各种宏和数据结构操作的定义。比如`SOCK_STREAM/SOCK_DGRAM`，这样看起来，这两个定义适合各种网络，而不仅仅是TCP/UDP。
 
 * level-0: socket。面向端点(地址或文件)
 * level-1: bind + listen/accept或connect。产出真正读写的fd。bind可以和connect结合，指定源端口，在一些限制网络中有用
 * level-2: poll/select。多路复用，高效监听
 * level-3: send/recv。读写数据
 
-以上4层，0和1对应一个fd，2和3对应另一个fd。不要因为都是int类型就混为一谈
+以上4层，client端只有一个fd；而server端则是两段式，0和1对应一个fd，2和3对应另一个fd。分界发生在accept，也是服务端需要应对多客户端的特性决定的。
 
 ## 稍有点特殊的arpa
 
